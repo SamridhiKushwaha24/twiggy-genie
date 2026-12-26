@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track order · Twiggy</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:var(--bg,#4a1942);color:#2b1b24}
+.card{background:#fffaf2;border-radius:24px;padding:32px;width:min(560px,90vw);text-align:center;box-shadow:0 18px 50px #0006}
+.icon{font-size:88px}h1{margin:8px 0;color:#4a1942}
+ol{display:flex;gap:4px;list-style:none;padding:0;margin:24px 0;font-size:11px}
+li{flex:1;border-top:6px solid #e4cfc0;padding-top:6px}li.done{border-color:#1f7a55;font-weight:700}
+a,button{display:inline-block;margin:6px;padding:10px 16px;border:0;border-radius:12px;background:#e5432f;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+a{background:#1f7a55}
+.card{animation:enter .6s ease-out;position:relative;z-index:1;transition:opacity .4s}
+.card.leave{opacity:0}
+.scene{position:relative;height:140px;overflow:hidden;display:grid;place-items:center}
+#icon{display:inline-block;line-height:1.2}
+.fx{position:absolute;pointer-events:none}
+.placed #icon{animation:drop .9s cubic-bezier(.3,1.6,.5,1),float 2s .9s ease-in-out infinite}
+.accepted #icon{animation:pop 1.4s ease-in-out infinite}
+.accepted .scene:before{content:"";position:absolute;width:90px;height:90px;border:5px solid #1f7a55;border-radius:50%;animation:ripple 1.4s ease-out infinite}
+.preparing #icon{animation:toss .7s ease-in-out infinite}
+.preparing .fx{bottom:80px;font-size:30px;animation:steam 1.8s ease-out infinite}
+.out-for-delivery #icon{animation:ride 3.5s linear infinite}
+.out-for-delivery .scene:after{content:"";position:absolute;left:0;right:0;bottom:14px;height:5px;background:repeating-linear-gradient(90deg,#4a1942 0 28px,transparent 28px 48px);animation:road .4s linear infinite}
+.delivered #icon{animation:pop 1s ease-in-out 3}
+.delivered .fx{top:-20px;width:9px;height:14px;animation:fall 1.8s linear infinite}
+li.now{animation:blink 1s ease-in-out infinite}
+@keyframes enter{from{opacity:0;transform:translateY(40px) scale(.95)}}
+@keyframes drop{from{transform:translateY(-150px)}}
+@keyframes float{50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes pop{50%{transform:scale(1.2)}}
+@keyframes ripple{to{transform:scale(2.4);opacity:0}}
+@keyframes toss{50%{transform:translateY(-22px) rotate(-18deg)}}
+@keyframes steam{from{opacity:.9}to{transform:translateY(-80px) scale(1.6);opacity:0}}
+@keyframes ride{from{transform:translateX(300px)}to{transform:translateX(-300px)}}
+@keyframes road{to{background-position:48px 0}}
+@keyframes fall{to{transform:translateY(180px) rotate(540deg)}}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+[hidden]{display:none!important}
+</style></head><body><main class="card"><div class="scene" id="scene"><div class="icon" id="icon">⏳</div></div><h1 id="title">Loading…</h1><p id="text"></p><ol id="steps"></ol>
+<button id="cancel" hidden>Cancel order</button><a href="/">Back to Genie</a></main>
+<script>
+const PAGES={PLACED:['placed','🧾','Order placed','Waiting for the restaurant to accept.','#4a1942'],
+ACCEPTED:['accepted','✅','Order accepted','The restaurant said yes.','#1d4e6b'],
+PREPARING:['preparing','🍳','Preparing your food','The kitchen is cooking.','#8a3b12'],
+OUT_FOR_DELIVERY:['out-for-delivery','🛵','Out for delivery','Your rider is on the way.','#35306b'],
+DELIVERED:['delivered','🎉','Delivered','Enjoy your meal!','#1f5c40'],
+CANCELLED:['cancelled','✖️','Order cancelled','This order will not be delivered.','#5c2030']};
+const $=id=>document.getElementById(id);
+const order=new URLSearchParams(location.search).get('order');
+const headers={Authorization:'Bearer '+localStorage.getItem('genie_token')};
+const url='/api/orders/'+encodeURIComponent(order);
+let decorated=false;
+function decorate(slug){
+  if(decorated)return; decorated=true;
+  document.body.className=slug;
+  const count=slug==='preparing'?3:slug==='delivered'?30:0;
+  for(let i=0;i<count;i++){
+    const e=document.createElement('span');e.className='fx';
+    if(count===3){e.textContent='♨️';e.style.left=(35+i*12)+'%';e.style.animationDelay=i*.5+'s'}
+    else{e.style.left=Math.random()*100+'%';e.style.background=['#e5432f','#ffb224','#1f7a55','#35306b'][i%4];e.style.animationDelay=Math.random()*1.8+'s'}
+    $('scene').appendChild(e);
+  }
+}
+async function update(){
+  try{
+    const r=await fetch(url,{headers}), j=await r.json();
+    if(!r.ok) throw Error(typeof j.detail==='string'?j.detail:'Log in on the Genie page first');
+    const [slug,icon,title,text,bg]=PAGES[j.status];
+    // each stage has its own page address
+    if(location.pathname!=='/track/'+slug){document.querySelector('.card').classList.add('leave');setTimeout(()=>location.replace('/track/'+slug+location.search),400);return}
+    decorate(slug);
+    document.body.style.setProperty('--bg',bg);
+    $('icon').textContent=icon;$('title').textContent=title;$('text').textContent=text+' Order '+order;
+    const stages=Object.keys(PAGES).slice(0,5), at=stages.indexOf(j.status);
+    $('steps').innerHTML=stages.map((s,i)=>'<li class="'+(i<=at?'done':'')+(i===at&&at<4?' now':'')+'">'+PAGES[s][2].replace('Order ','')+'</li>').join('');
+    $('cancel').hidden=!['PLACED','ACCEPTED'].includes(j.status);
+    if(j.status!=='DELIVERED'&&j.status!=='CANCELLED') setTimeout(update,2000);
+  }catch(e){$('title').textContent='Cannot track this order';$('text').textContent=e.message}
+}
+$('cancel').onclick=async()=>{const r=await fetch(url+'/cancel',{method:'POST',headers});if(!r.ok)$('text').textContent=(await r.json()).detail;else location.reload()};
+update();
+</script></body></html>

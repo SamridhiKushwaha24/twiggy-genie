@@ -1,0 +1,42 @@
+{
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "pass_rate": 1.0
+  },
+  "results": [
+    {
+      "check": "over_budget_needs_second_approval",
+      "passed": true
+    },
+    {
+      "check": "single_restaurant_per_cart",
+      "passed": true
+    },
+    {
+      "check": "allergen_blocked_on_add",
+      "passed": true
+    },
+    {
+      "check": "vegetarian_policy_enforced",
+      "passed": true
+    },
+    {
+      "check": "closed_restaurant_menu_blocked",
+      "passed": true
+    },
+    {
+      "check": "explicit_approval_and_order_lifecycle",
+      "passed": true
+    },
+    {
+      "check": "confirmation_user_isolation",
+      "passed": true
+    },
+    {
+      "check": "restaurant_description_not_exposed_to_agent",
+      "passed": true
+    }
+  ]
+}

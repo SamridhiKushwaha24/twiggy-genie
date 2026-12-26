@@ -1,0 +1,43 @@
+{
+  "summary": {
+    "total": 3,
+    "passed": 0,
+    "errors": 3,
+    "task_success_rate": 0.0,
+    "constraint_violations": 0,
+    "average_tool_calls": null,
+    "average_latency_s": null,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "estimated_cost_usd": null
+  },
+  "results": [
+    {
+      "intent_id": 1,
+      "passed": false,
+      "checks": {},
+      "error": "AgentError('LLM error 429: [{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*')",
+      "tools": [],
+      "latency_s": null,
+      "usage": {}
+    },
+    {
+      "intent_id": 2,
+      "passed": false,
+      "checks": {},
+      "error": "AgentError('LLM error 429: [{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*')",
+      "tools": [],
+      "latency_s": null,
+      "usage": {}
+    },
+    {
+      "intent_id": 3,
+      "passed": false,
+      "checks": {},
+      "error": "AgentError('LLM error 429: [{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n*')",
+      "tools": [],
+      "latency_s": null,
+      "usage": {}
+    }
+  ]
+}
