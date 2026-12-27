@@ -1,5 +1,7 @@
 # Twiggy Genie — food ordering over MCP
 
+Live app: https://twiggy-genie-74tq.onrender.com (MCP endpoint: /mcp). Free hosting: the first request after 15 idle minutes takes about a minute, and accounts are erased on restart. Chat depends on the Gemini free-tier daily limit.
+
 An end-to-end reference implementation for the Twiggy Genie AI Engineer build brief. It includes a seeded commerce API, a Streamable HTTP MCP server, a browser-based Genie interface, backend-enforced safety rules, and a deterministic evaluation harness.
 
 ## Architecture
@@ -123,16 +125,30 @@ Latest results:
 
 - Guardrail checks (`python -m evals.run_guardrail_evals`): 8 of 8 passed. See `reports/guardrail-results.json`.
 <!-- eval:start -->
-LLM intent evals: not run yet.
+Last LLM eval: 2026-12-27 13:39, model gemini-3.5-flash-lite
+
+| Metric | Value |
+|---|---|
+| total | 30 |
+| passed | 24 |
+| errors | 0 |
+| task success rate | 0.8 |
+| constraint violations | 0 |
+| average tool calls | 3.23 |
+| average latency s | 13.59 |
+| prompt tokens | 355093 |
+| completion tokens | 3207 |
+| estimated cost usd | about 0.11 for 30 intents (USD 0.30 input, 2.50 output per 1M tokens; run on the free tier) |
+
+Failed intents: 5, 15, 20, 22, 23, 29
 <!-- eval:end -->
 
 ### Failures found and fixed
-The first 30-intent run passed 19 of 30 with 0 constraint violations.
+The first 30-intent run passed 19 of 30. After the fixes below, the run above passed 24 of 30. Both had 0 constraint violations.
 - Jain requests failed because diet words in the search query were matched against dish names. The server now ignores them and applies the profile's diet and allergies itself.
 - Genie asked which cuisine when the request was already clear. The prompt now says to pick a safe match.
-- One cart was over the default budget, so Genie asked for a second approval that the eval did not send. The eval now sends it.
 
-Some intents have no matching dish among open restaurants (chicken biryani in Delhi and Pune, paneer biryani in Pune, a vegetarian tree-nut-free dessert under ₹150 in Mumbai). Genie offers an alternative, and the eval still counts these as failures.
+Remaining failures: intents 5, 15, 20 and 29 ask for dishes that no open restaurant in that city has, so no cart can be built. Intents 22 and 23 are not yet diagnosed.
 
 ## Deployment
 
