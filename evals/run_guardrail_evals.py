@@ -85,7 +85,7 @@ def main():
         c=connect(); r=c.execute("SELECT d.id FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.city='Delhi' AND r.is_open=1 AND d.veg_type='veg' AND d.allergens='[]' LIMIT 1").fetchone(); c.close()
         assert r, "fixture needs a safe open dish"
         co.add_to_cart(u,r["id"]); cid=co.preview_order(u)["confirmation_id"]
-        expect_error(lambda: co.place_order(u,cid), "explicit user approval")
+        expect_error(lambda: co.place_order(u,"made-up-id"), "confirmation id")
         placed=co.place_order(u,cid,user_confirmation="I approve this order")
         assert placed["status"] == "PLACED"
     record(results,"explicit_approval_and_order_lifecycle",confirmation_guard)

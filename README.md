@@ -59,7 +59,7 @@ Response: `{"token":"..."}`. Use it as `Authorization: Bearer <token>` for API r
 | POST | `/api/cart/items` | Add a dish (server revalidates diet/allergens/open status) |
 | GET | `/api/cart` | View current user's cart |
 | POST | `/api/orders/preview` | Create 5-minute confirmation id |
-| POST | `/api/orders` | Place order with confirmation id and explicit user acknowledgement |
+| POST | `/api/orders` | Place order with a confirmation id from preview |
 | GET | `/api/orders/{id}` | Track own order |
 | POST | `/api/orders/{id}/cancel` | Cancel before preparation |
 
@@ -97,7 +97,7 @@ For MCP Inspector, connect to `http://localhost:8000/mcp` using Streamable HTTP 
 - **Prompt injection:** restaurant descriptions are treated as inert catalogue data. No description is interpolated into system instructions or executable policy.
 - **User isolation:** carts, confirmations, orders and persisted agent sessions are scoped to the authenticated user. Newly issued bearer tokens are stored as SHA-256 digests; successful password login rotates the token. Legacy plaintext demo tokens remain readable for compatibility with existing local databases and the evaluator token contract.
 
-The explicit acknowledgement is a protocol-level assertion from the authenticated MCP caller, not cryptographic proof of a human click. A production MCP client must show the exact preview and only send the acknowledgement after a deliberate user action. See [ARCHITECTURE.md](ARCHITECTURE.md) for trust boundaries and limitations.
+A valid confirmation id is not proof that a human agreed. Genie calls place_order only after the user replies yes; other MCP clients must show the preview and get approval first. See [ARCHITECTURE.md](ARCHITECTURE.md) for trust boundaries and limitations.
 
 ### ETA note
 
@@ -161,7 +161,7 @@ One process serves everything: `uvicorn app.main:app --host 0.0.0.0 --port $PORT
 - Add login rate limits, audit logs, password-reset flows and periodic token revocation; new bearer tokens are already stored as SHA-256 digests and rotated on login.
 - Use persistent background workers for order status transitions and SSE/WebSocket updates.
 - Add address geocoding and distance-based routing for accurate ETA.
-- Configure MCP clients with per-user short-lived bearer tokens and require a real user interaction before sending the explicit order acknowledgement.
+- Configure MCP clients with per-user short-lived bearer tokens and require a real user approval before calling place_order.
 - Run `pytest` and the 25+ intent eval suite in CI before publishing.
 
 ## GitHub
